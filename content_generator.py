@@ -16,17 +16,20 @@ os.environ.setdefault("GOOGLE_GENAI_HTTP_CLIENT", "httpx")
 # Load environment variables
 load_dotenv()
 
+# Get Gemini API Key
 api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
     try:
-        api_key = st.secrets["GEMINI_API_KEY"]
+        api_key = st.secrets.get("GEMINI_API_KEY")
     except Exception:
         api_key = None
 
 if not api_key:
-    raise ValueError("Gemini API key not found!")
-
+    raise ValueError(
+        "Gemini API key is missing. Please configure "
+        "GEMINI_API_KEY in Streamlit Cloud Secrets."
+    )
 
 # Initialize Gemini AI
 client = genai.Client(api_key=api_key)
@@ -34,10 +37,21 @@ client = genai.Client(api_key=api_key)
 
 # Load trained ML pipeline
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "model", "marketing_model.pkl")
+
+MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "model",
+    "marketing_model.pkl"
+)
+
+if not os.path.exists(MODEL_PATH):
+    raise FileNotFoundError(
+        f"ML model file not found: {MODEL_PATH}"
+    )
 
 with open(MODEL_PATH, "rb") as file:
     model = pickle.load(file)
+
 
 
 # Clean text
