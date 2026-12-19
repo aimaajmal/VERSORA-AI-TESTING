@@ -1,3 +1,4 @@
+import streamlit as st
 import random
 import time
 import os
@@ -32,7 +33,10 @@ client = genai.Client(api_key=api_key)
 
 
 # Load trained ML pipeline
-with open("model/marketing_model.pkl", "rb") as file:
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "model", "marketing_model.pkl")
+
+with open(MODEL_PATH, "rb") as file:
     model = pickle.load(file)
 
 
